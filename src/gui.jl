@@ -1,4 +1,4 @@
-## GUI implementation for SFEModeling — served via HTTP.jl + JSON3.jl
+## GUI implementation for SFEModeling — served via HTTP.jl + JSON.jl
 
 # ── Uploaded data cache ──────────────────────────────────────────────
 const _gui_data   = Ref{Vector{Union{Nothing,Matrix{Float64}}}}([nothing])
@@ -661,10 +661,10 @@ function _start_gui(port::Int, launch::Bool)
 
             rows = [data[i, :] for i in 1:size(data, 1)]
             return HTTP.Response(200, ["Content-Type" => "application/json"],
-                JSON3.write(Dict("data" => rows)))
+                JSON.json(Dict("data" => rows)))
         catch e
             return HTTP.Response(200, ["Content-Type" => "application/json"],
-                JSON3.write(Dict("error" => sprint(showerror, e))))
+                JSON.json(Dict("error" => sprint(showerror, e))))
         end
     end)
 
@@ -678,17 +678,17 @@ function _start_gui(port::Int, launch::Bool)
             result = [Dict("name" => s.name, "label" => s.label, "lb" => s.lb, "ub" => s.ub)
                       for s in spec]
             return HTTP.Response(200, ["Content-Type" => "application/json"],
-                JSON3.write(result))
+                JSON.json(result))
         catch e
             return HTTP.Response(200, ["Content-Type" => "application/json"],
-                JSON3.write(Dict("error" => sprint(showerror, e))))
+                JSON.json(Dict("error" => sprint(showerror, e))))
         end
     end)
 
     # Run fitting endpoint
     HTTP.register!(router, "POST", "/api/run", function(req)
         try
-            p = JSON3.read(String(req.body))
+            p = JSON.parse(String(req.body))
             curve_conds = p[:curves]  # array of condition objects
             ncurves = length(curve_conds)
 
@@ -773,10 +773,10 @@ function _start_gui(port::Int, launch::Bool)
             display_name = string(nameof(typeof(result.model)))
 
             return HTTP.Response(200, ["Content-Type" => "application/json"],
-                JSON3.write(Dict("charts" => charts, "params" => params, "model" => display_name)))
+                JSON.json(Dict("charts" => charts, "params" => params, "model" => display_name)))
         catch e
             return HTTP.Response(200, ["Content-Type" => "application/json"],
-                JSON3.write(Dict("error" => sprint(showerror, e))))
+                JSON.json(Dict("error" => sprint(showerror, e))))
         end
     end)
 
@@ -838,7 +838,7 @@ function _start_gui(port::Int, launch::Bool)
     actual_port = port
     for p in port:(port + 100)
         try
-            server = HTTP.serve!(router, HTTP.Sockets.localhost, p)
+            server = HTTP.serve!(router, "127.0.0.1", p)
             actual_port = p
             break
         catch e

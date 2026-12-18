@@ -1,5 +1,7 @@
 using SFEModeling
 using Test
+import HTTP
+import JSON
 
 @testset "SFEModeling.jl" begin
 
@@ -221,5 +223,121 @@ using Test
         @test all(isfinite, ycal)
         @test all(diff(ycal) .>= -1e-15)
         @test ycal[end] <= 0.069 * 100.01e-3
+    end
+
+    @testset "All models fit, export and round-trip" begin
+        # One real duplicate curve; every model must fit it, produce finite
+        # parameters inside its declared bounds, and export to txt and xlsx.
+        curve = ExtractionCurve(
+            data = TextTable(joinpath(@__DIR__, "testdata.txt")),
+            porosity = 0.7,
+            x0 = 0.069,
+            solid_density = 1.32,
+            solvent_density = 0.78023,
+            flow_rate = 9.9,
+            bed_height = 9.2,
+            bed_diameter = 5.42,
+            particle_diameter = 0.0837,
+            solid_mass = 100.01,
+            solubility = 0.003166,
+        )
+        models = (Sovova(), ShrinkingCoreModel(), Esquivel(), Zekovic(), PKM(), SplineModel())
+        for model in models
+            @testset "$(nameof(typeof(model)))" begin
+                result = fit_model(model, curve; maxevals=3000, tracemode=:silent)
+                spec = param_spec(model)
+                @test isfinite(result.objective)
+                @test result.objective >= 0.0
+                @test length(result.ycal) == 1
+                @test all(isfinite, result.ycal[1])
+                @test length(result.ycal[1]) == length(curve.t)
+                if model isa Sovova
+                    @test 0.0 <= result.xk_ratio <= 1.0
+                    @test all(isfinite, result.kya)
+                    @test all(isfinite, result.kxa)
+                else
+                    @test length(result.params) == length(spec)
+                    for (i, sp) in enumerate(spec)
+                        @test sp.lb <= result.params[i] <= sp.ub
+                    end
+                end
+                for ext in (".txt", ".xlsx")
+                    f = tempname() * ext
+                    try
+                        export_results(f, result, curve)
+                        @test isfile(f)
+                        @test filesize(f) > 0
+                    finally
+                        rm(f; force=true)
+                    end
+                end
+            end
+        end
+    end
+
+    @testset "model_from_name registry" begin
+        pairs = ("sovova" => Sovova, "shrinkingcore" => ShrinkingCoreModel,
+                 "esquivel" => Esquivel, "zekovic" => Zekovic,
+                 "pkm" => PKM, "spline" => SplineModel)
+        for (name, T) in pairs
+            @test SFEModeling.model_from_name(name) isa T
+            @test SFEModeling.model_from_name(uppercase(name)) isa T
+        end
+    end
+
+    @testset "GUI server endpoints" begin
+        # Exercises the HTTP/JSON stack end to end, so that a breaking change in
+        # either dependency is caught here and not by the user.
+        port = 9876 + 101   # outside the range sfegui() scans, to avoid clashes
+        server = sfegui(; port, launch=false)
+        base = "http://127.0.0.1:$port"
+        try
+            r = HTTP.get("$base/")
+            @test r.status == 200
+            @test occursin("SFEModeling", String(r.body))
+
+            r = HTTP.get("$base/api/model_params?model=pkm")
+            @test r.status == 200
+            spec = JSON.parse(String(r.body))
+            @test length(spec) == 3
+            @test spec[1]["name"] == "k1"
+
+            form = HTTP.Form(Dict("file" => open(joinpath(@__DIR__, "testdata.txt"))))
+            r = HTTP.post("$base/api/upload?curve=0", [], form)
+            @test r.status == 200
+            up = JSON.parse(String(r.body))
+            @test !haskey(up, "error")
+            @test length(up["data"]) == 8
+
+            payload = Dict(
+                "model" => "sovova", "maxevals" => 2000,
+                "kya_lo" => 0.0, "kya_hi" => 0.05,
+                "kxa_lo" => 0.0, "kxa_hi" => 0.005,
+                "xk_ratio_lo" => 0.0, "xk_ratio_hi" => 1.0,
+                "curves" => [Dict(
+                    "porosity" => 0.7, "x0" => 0.069,
+                    "solid_density" => 1.32, "solvent_density" => 0.78023,
+                    "flow_rate" => 9.9, "bed_height" => 9.2,
+                    "bed_diameter" => 5.42, "particle_diameter" => 0.0837,
+                    "solid_mass" => 100.01, "solubility" => 0.003166)],
+            )
+            r = HTTP.post("$base/api/run", ["Content-Type" => "application/json"], JSON.json(payload))
+            @test r.status == 200
+            out = JSON.parse(String(r.body))
+            @test !haskey(out, "error")
+            @test out["model"] == "Sovova"
+            @test length(out["charts"]) == 1
+
+            r = HTTP.get("$base/api/download?format=txt")
+            @test r.status == 200
+            @test length(r.body) > 0
+            r = HTTP.get("$base/api/download?format=xlsx")
+            @test r.status == 200
+            @test length(r.body) > 0
+            # XLSX files are zip archives: check the magic number
+            @test r.body[1:2] == UInt8['P', 'K']
+        finally
+            close(server)
+        end
     end
 end

@@ -297,6 +297,6 @@ ModelFitResult{Sovova} — 2 curves fitted
   tCER[2]   │ +1.543200e+03 │ tCER — CER period duration (s)
 ```
 
-## Graphical User Interface
+## Using the graphical interface
 
 See the [GUI](@ref "Graphical User Interface") page for the built-in web interface.

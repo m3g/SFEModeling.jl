@@ -17,7 +17,9 @@ makedocs(;
         "Model" => "model.md",
         "API Reference" => "api.md",
     ],
-    warnonly=true,
+    # Fail the build on broken cross-references; only tolerate
+    # docstrings of internal helpers that are not in the manual.
+    warnonly=[:missing_docs],
 )
 
 deploydocs(;
