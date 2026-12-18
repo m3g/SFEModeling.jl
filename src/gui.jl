@@ -736,7 +736,7 @@ function _start_gui(port::Int, launch::Bool)
                      for i in 1:ncurves]...,
                     [Dict("name" => "kxa[$i]", "value" => result.kxa[i], "unit" => "1/s")
                      for i in 1:ncurves]...,
-                    [Dict("name" => "tCER[$i]", "value" => result.tcer[i], "unit" => "s")
+                    [Dict("name" => "tCER[$i]", "value" => result.tcer[i] / 60, "unit" => "min")
                      for i in 1:ncurves]...,
                     [Dict("name" => "SSR", "value" => result.objective, "unit" => "")],
                 )

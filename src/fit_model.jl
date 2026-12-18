@@ -15,6 +15,10 @@ All models return a `ModelFitResult{M}`.
 # Sovová-specific properties (accessed via `result.field`)
 `kya`, `kxa`, `xk_ratio`, `xk`, `tcer`
 
+`tcer` is in seconds, as all stored quantities are in SI units. The duration of the
+CER period is *displayed* in minutes, by `show`, by `export_results` and by the
+graphical interface.
+
 # Empirical-model properties (accessed via `result.field`)
 `params`, `spec`
 """

@@ -12,6 +12,7 @@ SFEModeling.jl Changelog
 
 Version 1.0.10-DEV
 -------------- 
+- ![ENHANCEMENT][badge-enhancement] The duration of the CER period, tCER, is reported in minutes by `show`, by `export_results` and by the graphical interface, instead of in seconds, which is the unit of the other times given by the user (the extraction times) and the unit used in the literature. The value stored in `result.tcer` remains in seconds, as all internal quantities are in SI units, so code that reads it is unaffected. Results files written by earlier versions report this parameter in seconds.
 
 Version 1.0.9
 ------------- 

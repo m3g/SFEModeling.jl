@@ -189,8 +189,8 @@ function fit_model(
         push!(_params, kya_vec[i])
         push!(_spec,   ParamSpec("kxa[$i]",  "kxa — solid-phase mass transfer coeff. (1/s)",  0.0, 0.005))
         push!(_params, kxa_vec[i])
-        push!(_spec,   ParamSpec("tCER[$i]", "tCER — CER period duration (s)",                0.0, Inf))
-        push!(_params, tcer_vec[i])
+        push!(_spec,   ParamSpec("tCER[$i]", "tCER — CER period duration (min)",              0.0, Inf))
+        push!(_params, tcer_vec[i] / 60)
     end
 
     return ModelFitResult(

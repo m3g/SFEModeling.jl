@@ -122,7 +122,7 @@ Access per-curve results by index:
 result.kya[2]   # kya for curve 2
 result.kxa[2]   # kxa for curve 2
 result.xk[2]    # xk for curve 2
-result.tcer[2]  # tCER for curve 2
+result.tcer[2]  # tCER for curve 2 (in s; displayed in min by show, GUI and export)
 result.ycal[2]  # calculated curve 2
 ```
 
@@ -291,10 +291,10 @@ ModelFitResult{Sovova} — 2 curves fitted
   xk/x0     │ +6.521700e-01 │ xk/x₀ — accessible solute ratio (—)
   kya[1]    │ +2.000000e-02 │ kya — fluid-phase mass transfer coeff. (1/s)
   kxa[1]    │ +2.000000e-03 │ kxa — solid-phase mass transfer coeff. (1/s)
-  tCER[1]   │ +1.234500e+03 │ tCER — CER period duration (s)
+  tCER[1]   │ +2.057500e+01 │ tCER — CER period duration (min)
   kya[2]    │ +1.500000e-02 │ kya — fluid-phase mass transfer coeff. (1/s)
   kxa[2]    │ +1.800000e-03 │ kxa — solid-phase mass transfer coeff. (1/s)
-  tCER[2]   │ +1.543200e+03 │ tCER — CER period duration (s)
+  tCER[2]   │ +2.572000e+01 │ tCER — CER period duration (min)
 ```
 
 ## Using the graphical interface

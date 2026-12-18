@@ -56,7 +56,7 @@ function _fitted_params(result::ModelFitResult{Sovova}, ic::Int)
      ("kxa",   result.kxa[ic],   "1/s"),
      ("xk/x0", result.xk_ratio,  ""),
      ("xk",    result.xk[ic],    "kg/kg"),
-     ("tCER",  result.tcer[ic],  "s"),
+     ("tCER",  result.tcer[ic] / 60,  "min"),
      ("SSR",   result.objective, "")]
 end
 
