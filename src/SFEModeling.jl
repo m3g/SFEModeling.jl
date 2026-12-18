@@ -3,7 +3,7 @@ module SFEModeling
 import Printf
 import XLSX
 import HTTP
-import JSON3
+import JSON
 using BlackBoxOptim: bboptimize, best_candidate, best_fitness
 using Roots: find_zero
 using DelimitedFiles: readdlm
