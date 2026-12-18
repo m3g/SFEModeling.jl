@@ -145,6 +145,11 @@ import JSON
         @test 0 < result.kxa[1] < 0.005
         @test 0 < result.xk_ratio < 1.0
         @test result.tcer[1] > 0
+        # result.tcer is stored in seconds; the reported value is in minutes
+        itcer = findfirst(sp -> sp.name == "tCER[1]", result.spec)
+        @test itcer !== nothing
+        @test occursin("(min)", result.spec[itcer].label)
+        @test result.params[itcer] ≈ result.tcer[1] / 60
         # Calculated curve should have correct length
         @test length(result.ycal[1]) == 36
     end
@@ -327,6 +332,10 @@ import JSON
             @test !haskey(out, "error")
             @test out["model"] == "Sovova"
             @test length(out["charts"]) == 1
+            # tCER is reported in minutes by the interface
+            tcer = only(filter(d -> d["name"] == "tCER[1]", out["params"]))
+            @test tcer["unit"] == "min"
+            @test 0 < tcer["value"] < 600
 
             r = HTTP.get("$base/api/download?format=txt")
             @test r.status == 200
