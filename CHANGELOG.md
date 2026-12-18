@@ -10,6 +10,9 @@ SFEModeling.jl Changelog
 [badge-fix]: https://img.shields.io/badge/Fix-purple.svg
 [badge-info]: https://img.shields.io/badge/Info-gray.svg
 
+Version 1.0.10-DEV
+-------------- 
+
 Version 1.0.9
 ------------- 
 - ![FIX][badge-fix] The graphical interface (`sfegui`) starts with HTTP 2: HTTP 2 no longer re-exports `Sockets` and changed the signature of `serve!`, so the server failed to start when the package resolved to it. The search for a free port when the default one is busy also works.
