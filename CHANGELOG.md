@@ -29,7 +29,7 @@ Version 1.0.8
 
 Version 1.0.7
 ------------- 
-- ![BREAKING][badge-breaking] The `flow_rate` of an `ExtractionCurve` is the solvent **mass** flow rate, in g/min. It was the volumetric flow rate, in cm³/min. Existing scripts and data must be converted.
+- ![FIX][badge-breaking] The `flow_rate` of an `ExtractionCurve` is the solvent **mass** flow rate, in g/min. It was the volumetric flow rate, in cm³/min. Existing scripts and data must be converted.
 - ![FIX][badge-fix] Internal unit conversion of the flow rate.
 - ![INFO][badge-info] Windows installer fixes.
 
